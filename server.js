@@ -31,13 +31,15 @@ const app = express();
 // CORS settings — must be first so browser always gets CORS headers
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:5173',
-  'https://startup-crm.vercel.app', // placeholder for future deploy
+  'https://startup-crm.vercel.app',
+  'https://24691a05h4.github.io'
 ];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow if no origin (e.g. postman), if explicitly allowed, or if it's a Vercel deployment
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS restrictions'));
