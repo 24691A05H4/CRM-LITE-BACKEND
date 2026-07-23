@@ -1,234 +1,485 @@
-<div align="center">
-  <h1>🛡️ CRM Lite</h1>
-  <p><strong>Capturing Moments, Creating Memories</strong></p>
-  
-  [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://semver.org)
-  [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://opensource.org/licenses/MIT)
-  [![Frontend](https://img.shields.io/badge/frontend-React-61dafb.svg)](https://reactjs.org/)
-  [![Backend](https://img.shields.io/badge/backend-Express-000000.svg)](https://expressjs.com/)
-  [![Database](https://img.shields.io/badge/database-MongoDB-47A248.svg)](https://www.mongodb.com/)
-</div>
+﻿# ⚙️ Startup CRM Lite — Backend API
 
-<br />
-
-## 📑 Table of Contents
-1. [Project Overview](#-project-overview)
-2. [Problem Statement & Vision](#-problem-statement--vision)
-3. [Key Features & Use Cases](#-key-features)
-4. [Complete System Architecture](#-complete-system-architecture)
-5. [Technology Stack](#-technology-stack)
-6. [Project Structure](#-project-structure)
-7. [Authentication & Authorization](#-authentication--authorization)
-8. [API Overview](#-api-overview)
-9. [Installation & Setup](#-installation--setup)
-10. [Configuration & Environment](#-configuration--environment)
-11. [Deployment Guide](#-deployment-guide)
-12. [Testing & Debugging](#-testing--debugging)
-13. [Contributing & Conventions](#-contributing)
-14. [Roadmap & Future Limitations](#-roadmap)
-15. [License & Credits](#-license--credits)
+> A RESTful API for the Startup CRM Lite application built with **Node.js + Express + MongoDB (Mongoose)**. Provides secure authentication and full lead management with JWT-based authorization.
 
 ---
 
-## 🚀 Project Overview
-**CRM Lite** is a premium, lightweight Customer Relationship Management (CRM) platform designed specifically for modern startups, freelancers, and small businesses. It provides an intuitive, visually stunning interface to track leads, manage customer data, and monitor business analytics without the overwhelming complexity of enterprise CRM solutions.
+## 📋 Table of Contents
 
-### 💡 Problem Statement & Vision
-Modern CRMs are often bloated, expensive, and require significant training to use. Small teams need a frictionless way to manage their sales pipeline with zero learning curve. **Our vision** is to provide a "plug-and-play" CRM that feels as smooth and responsive as a consumer application, featuring a dark-themed, glassmorphism aesthetic that delights users while keeping data secure and organized.
-
-### 🎯 Key Features
-- **Premium User Interface:** A meticulously crafted dark mode aesthetic featuring split-pane cinematic layouts and fluid CSS transitions.
-- **Lead Pipeline Management:** Complete CRUD functionality to add, edit, track, and close leads seamlessly.
-- **Secure Authentication:** Full JWT-based stateless authentication with secure password hashing (Bcrypt).
-- **Interactive Analytics:** Real-time data visualization of the sales pipeline using Recharts.
-- **Responsive Design:** 100% mobile-friendly interface leveraging Tailwind CSS.
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [Available Scripts](#-available-scripts)
+- [API Reference](#-api-reference)
+  - [Auth Endpoints](#auth-endpoints)
+  - [Lead Endpoints](#lead-endpoints)
+- [Data Models](#-data-models)
+- [Middleware & Security](#-middleware--security)
+- [Error Handling](#-error-handling)
 
 ---
 
-## 🏗️ Complete System Architecture
+## ✨ Features
 
-### High-Level Architecture Overview
-CRM Lite is built on a modern **MERN stack** (MongoDB, Express, React, Node.js) with a decoupled client-server architecture. 
+- 🔐 **JWT Authentication** — Secure login, registration, and profile management
+- 📋 **Lead CRUD** — Create, read, update, delete leads with full validation
+- 📊 **Analytics Endpoints** — Dashboard KPI summary and monthly trend stats
+- 🔍 **Search & Filtering** — Query leads by status, source, date range, and free-text search
+- 📄 **Pagination & Sorting** — Efficient data loading with configurable page size
+- 🛡️ **Security** — Helmet headers, CORS, rate limiting, bcrypt password hashing
+- 🏥 **Health Check** — `/api/health` endpoint for uptime monitoring
+- 🔄 **Graceful Shutdown** — Handles SIGTERM and SIGINT signals cleanly
 
-```mermaid
-graph TD
-    Client[React Frontend (Vite)] <-->|REST API + JWT| Gateway[Express Backend API]
-    Gateway <-->|Mongoose ODM| DB[(MongoDB Atlas Cluster)]
-    Client <-->|Static Hosting| GithubPages[GitHub Pages]
-    Gateway <-->|Node Environment| Hosting[Render / Railway]
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js (ESM) |
+| Framework | Express 4 |
+| Database | MongoDB Atlas (Mongoose 8) |
+| Authentication | JWT (jsonwebtoken) + bcryptjs |
+| Validation | express-validator |
+| Security | Helmet, express-rate-limit, CORS |
+| Logging | Morgan |
+| Dev Tool | Nodemon |
+
+---
+
+## 📁 Project Structure
+
 ```
-
-### Application Workflow (End-to-End User Flow)
-1. **Unauthenticated User:** Arrives at the SPA hosted on GitHub Pages (via HashRouter).
-2. **Registration/Login:** The user fills out the authentication form. The React client sends a `POST` request to the Express backend.
-3. **Backend Validation:** Express hashes the password (or verifies it), generates a secure JWT token, and returns it.
-4. **Client State:** The React app stores the JWT in `localStorage` and updates the global `AuthContext`.
-5. **Authenticated Access:** All subsequent requests to protected API endpoints automatically include the `Authorization: Bearer <token>` header via an Axios interceptor.
-6. **Data Retrieval:** The Node backend verifies the token, interacts with MongoDB via Mongoose, and serves JSON data to update the UI via `LeadContext`.
-
----
-
-## 💻 Technology Stack
-
-| Layer | Technologies Used | Purpose |
-|-------|-------------------|---------|
-| **Frontend** | React 19, Vite, Tailwind CSS 4 | Client-side rendering, ultra-fast builds, utility-first styling. |
-| **Routing** | React Router DOM (HashRouter) | Client-side navigation compatible with static hosts (GitHub Pages). |
-| **Data Viz** | Recharts, Lucide React | SVG charts for analytics and scalable UI iconography. |
-| **Backend** | Node.js, Express.js | High-performance, event-driven REST API server. |
-| **Database** | MongoDB Atlas, Mongoose | NoSQL cloud database with schema validation. |
-| **Security** | JWT, Bcrypt.js, CORS | Stateless session management and cross-origin resource sharing. |
-
----
-
-## 📂 Project Structure
-
-The project is structured as a monorepo containing decoupled frontend and backend applications.
-
-```text
-CRM-LITE/
-├── backend/                  # Express.js REST API Server
-│   ├── config/               # Database connection logic (database.js)
-│   ├── controllers/          # Business logic (authController.js, leadController.js)
-│   ├── models/               # Mongoose schemas (User.js, Lead.js)
-│   ├── middleware/           # Request interceptors (auth.js for JWT verification)
-│   ├── routes/               # Express route definitions (api.js, auth.js)
-│   ├── .env                  # Environment secrets (Not committed to Git)
-│   ├── server.js             # Application entry point and server configuration
-│   └── package.json          # Backend dependencies
-│
-└── startup-crm-lite/         # React Frontend (Vite)
-    ├── public/               # Static assets
-    ├── src/
-    │   ├── assets/           # Carousel background images (bg1.png, bg2.png)
-    │   ├── components/       # Reusable UI (Sidebar, Layout, Charts)
-    │   ├── context/          # React Context (AuthContext, LeadContext)
-    │   ├── pages/            # View-level components (Login, Register, Dashboard, Leads)
-    │   ├── routes/           # Protected route wrappers and definitions
-    │   ├── services/         # Axios API clients (api.js, authService.js)
-    │   ├── utils/            # Helper functions (authToken.js)
-    │   ├── App.jsx           # Root component (HashRouter configuration)
-    │   └── main.jsx          # React DOM mounting
-    ├── vite.config.js        # Vite bundler configuration
-    └── package.json          # Frontend dependencies and deploy scripts
+backend/
+├── config/
+│   └── database.js          # MongoDB connection logic
+├── controllers/
+│   ├── authController.js    # register, login, getProfile, updateProfile
+│   └── leadController.js    # getLeads, createLead, getLeadById,
+│                            #   updateLead, updateLeadStatus,
+│                            #   deleteLead, getLeadStats,
+│                            #   getMonthlyStats, searchLeads
+├── middleware/
+│   ├── auth.js              # protect() — JWT token verification
+│   ├── errorHandler.js      # Global Express error handler
+│   └── validate.js          # express-validator wrapper middleware
+├── models/
+│   ├── User.js              # User schema (name, email, password hash)
+│   └── Lead.js              # Lead schema (see Data Models below)
+├── routes/
+│   ├── authRoutes.js        # /api/auth/* routes
+│   └── leadRoutes.js        # /api/leads/* routes
+├── utils/                   # Utility helpers
+├── .env                     # Environment variables
+├── .gitignore
+├── package.json
+└── server.js                # App entry point & Express setup
 ```
 
 ---
 
-## 🔐 Authentication & Authorization
-The platform uses **Stateless JWT Authentication**.
-- **Tokens:** Issued upon successful login/registration. Stored in browser `localStorage`.
-- **Interceptors:** The frontend `api.js` Axios instance intercepts all outgoing requests to append `Bearer <token>`. It also intercepts incoming `401 Unauthorized` responses to auto-logout the user and purge stale tokens.
-- **Middleware:** The backend `auth.js` middleware validates the token signature against the `JWT_SECRET` and attaches the decoded `userId` to the request object, ensuring users can only fetch/modify their own leads.
+## 🚀 Getting Started
 
----
+### Prerequisites
 
-## 🔌 API Overview
+- **Node.js** v18+
+- **MongoDB** — Local instance or MongoDB Atlas cluster
 
-### Authentication (`/api/auth`)
-- `POST /register` - Register a new user. Expects `{ name, email, password }`.
-- `POST /login` - Authenticate user. Expects `{ email, password }`. Returns `{ token, user }`.
+### Installation
 
-### Leads (`/api/leads`) *(Protected)*
-- `GET /` - Fetch all leads belonging to the authenticated user.
-- `POST /` - Create a new lead. Expects `{ name, email, status, company, value }`.
-- `PUT /:id` - Update an existing lead.
-- `DELETE /:id` - Delete a lead.
-
----
-
-## ⚙️ Installation & Setup
-
-### Development Prerequisites
-- **Node.js** (v18.x or higher)
-- **npm** (v9.x or higher)
-- **Git**
-- A **MongoDB Atlas** Account (or local MongoDB server)
-
-### 1. Clone the Repositories
-*(Assuming separate remote repositories)*
 ```bash
-git clone https://github.com/24691A05H4/CRM-LITE-BACKEND.git backend
-git clone https://github.com/24691A05H4/CRM-LITE-FRONTEND.git startup-crm-lite
-```
-
-### 2. Backend Setup
-```bash
+# 1. Navigate to the backend folder
 cd backend
-npm install
-```
-Create a `.env` file in the `backend/` directory:
-```env
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.mongodb.net/?retryWrites=true&w=majority
-JWT_SECRET=your_super_secret_key_here
-PORT=5000
-NODE_ENV=development
-```
-Start the backend server:
-```bash
-npm start
-```
 
-### 3. Frontend Setup
-```bash
-cd startup-crm-lite
+# 2. Install dependencies
 npm install
-```
-Start the Vite development server:
-```bash
+
+# 3. Create your environment file
+# Copy the example below into a new .env file and fill in your values
+
+# 4. Start the development server
 npm run dev
 ```
 
+The API will be available at **http://localhost:5000**
+
 ---
 
-## 🌍 Deployment Guide
+## 🔑 Environment Variables
 
-### Frontend Deployment (GitHub Pages)
-The frontend is configured for deployment to GitHub Pages using the `gh-pages` package. It utilizes `HashRouter` to prevent 404 routing errors on static file hosts.
-```bash
-# Deploys the built dist/ folder to the gh-pages branch
-npm run deploy
+Create a `.env` file in the `backend/` root:
+
+```env
+# MongoDB connection string (local or Atlas)
+MONGODB_URI=mongodb://localhost:27017/startup-crm
+
+# Secret key for signing JWT tokens (use a long, random string in production)
+JWT_SECRET=your-super-secret-jwt-key-here
+
+# Port for the Express server
+PORT=5000
+
+# Environment mode: development | production
+NODE_ENV=development
+
+# Frontend URL for CORS (optional, defaults to http://localhost:5173)
+FRONTEND_URL=http://localhost:5173
 ```
 
-### Backend Deployment (Render / Heroku)
-1. Link your backend repository to a Node.js web service on [Render.com](https://render.com).
-2. Set the **Build Command** to `npm install` and **Start Command** to `npm start`.
-3. Add your Environment Variables (`MONGODB_URI`, `JWT_SECRET`, `PORT`, `NODE_ENV=production`).
-4. Once deployed, update the Frontend's `services/api.js` `baseURL` (or frontend `.env`) to point to the live Render URL.
+> All three of `MONGODB_URI`, `JWT_SECRET`, and `PORT` are **required**. The server will exit on startup if any are missing.
 
 ---
 
-## 🛠️ Testing & Debugging
+## 📜 Available Scripts
 
-- **Network Issues:** If the backend returns `ECONNREFUSED` during startup, ensure your IP address is whitelisted in MongoDB Atlas Network Access.
-- **Routing 404s:** If you experience 404s on the deployed frontend on refresh, ensure `HashRouter` is intact in `App.jsx`.
-- **CORS Errors:** Ensure the backend `server.js` CORS configuration explicitly allows the frontend domain.
-
----
-
-## 🤝 Contributing
-1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature-name`
-3. Adhere to coding standards: Use ES6 syntax, functional React components, and maintain Tailwind design tokens.
-4. Commit your changes: `git commit -m 'feat: Add analytics chart'`
-5. Push to the branch: `git push origin feature/your-feature-name`
-6. Open a Pull Request.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start with Nodemon (auto-restart on file changes) |
+| `npm start` | Start server (production mode) |
+| `npm test` | Placeholder — no tests yet |
 
 ---
 
-## 🛣️ Roadmap & Known Limitations
-- **Current Limitations:** The backend currently does not support password resets (email integration required). The frontend dashboard relies on basic mock data mapping for charts until the dedicated Analytics API endpoint is built.
-- **Future Roadmap:** 
-  - Implementation of OAuth2 (Google/Apple) on the backend.
-  - Granular RBAC (Role-Based Access Control) for team collaboration.
-  - CSV Export/Import functionality for leads.
+## 📡 API Reference
+
+All endpoints are prefixed with `/api`. Authentication endpoints return a JWT `token` in the response `data` object.
+
+**Base URL:** `http://localhost:5000`
+
+**Authorization Header (protected routes):**
+```
+Authorization: Bearer <your_jwt_token>
+```
 
 ---
 
-## 📜 License
-This project is proprietary and built specifically for the CRM Lite ecosystem. Standard open-source usage (MIT) may apply to the frontend boilerplate.
+### Auth Endpoints
+
+**Rate Limited:** 10 requests per 15 minutes per IP on all `/api/auth/` routes.
+
+#### `POST /api/auth/register`
+Register a new user account.
+
+**Request Body:**
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "secret123"
+}
+```
+
+**Validation Rules:**
+- `name` — required, min 2 characters
+- `email` — required, valid email format
+- `password` — required, min 6 characters
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGci...",
+    "user": { "_id": "...", "name": "John Doe", "email": "john@example.com" }
+  }
+}
+```
 
 ---
-<div align="center">
-  <i>Developed with ❤️ for seamless customer relationship management.</i>
-</div>
+
+#### `POST /api/auth/login`
+Authenticate and receive a JWT token.
+
+**Request Body:**
+```json
+{
+  "email": "john@example.com",
+  "password": "secret123"
+}
+```
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGci...",
+    "user": { "_id": "...", "name": "John Doe", "email": "john@example.com" }
+  }
+}
+```
+
+---
+
+#### `GET /api/auth/profile` 🔒
+Get the authenticated user's profile.
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": { "_id": "...", "name": "John Doe", "email": "john@example.com" }
+}
+```
+
+---
+
+#### `PUT /api/auth/profile` 🔒
+Update the user's name or password.
+
+**Request Body:**
+```json
+{
+  "name": "Jane Doe",
+  "currentPassword": "secret123",
+  "newPassword": "newSecret456"
+}
+```
+
+---
+
+### Lead Endpoints
+
+All lead endpoints require authentication (`Authorization: Bearer <token>`).
+
+**Rate Limited:** 100 requests per 15 minutes per IP on all `/api/` routes.
+
+---
+
+#### `GET /api/leads` 🔒
+Get a paginated list of leads. Supports filtering, sorting, and search.
+
+**Query Parameters:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| `page` | number | Page number (default: 1) |
+| `limit` | number | Items per page (default: 10) |
+| `status` | string | Filter by pipeline status |
+| `source` | string | Filter by lead source |
+| `search` | string | Full-text search (name, company, email) |
+| `sortBy` | string | Field to sort by (default: createdAt) |
+| `sortOrder` | string | `asc` or `desc` (default: desc) |
+| `dateFrom` | string | Filter leads created from this date (YYYY-MM-DD) |
+| `dateTo` | string | Filter leads created to this date (YYYY-MM-DD) |
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": [ { ...lead }, { ...lead } ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 45,
+    "pages": 5
+  }
+}
+```
+
+---
+
+#### `POST /api/leads` 🔒
+Create a new lead.
+
+**Request Body:**
+```json
+{
+  "name": "Alice Smith",
+  "company": "Acme Corp",
+  "email": "alice@acme.com",
+  "phone": "+1-555-0100",
+  "status": "New",
+  "source": "LinkedIn",
+  "value": 5000,
+  "notes": "Met at conference",
+  "followUpDate": "2026-08-15"
+}
+```
+
+**Validation Rules:**
+- `name` — required, min 2 characters
+- `company` — required
+- `email` — required, valid email
+- `status` — one of: `New`, `Contacted`, `Meeting Scheduled`, `Proposal Sent`, `Won`, `Lost`
+- `source` — one of: `Website`, `Referral`, `LinkedIn`, `Cold Call`, `Email Campaign`, `Other`
+- `value` — numeric, non-negative
+- `followUpDate` — YYYY-MM-DD format (optional)
+
+---
+
+#### `GET /api/leads/:id` 🔒
+Get a single lead by its MongoDB ID.
+
+---
+
+#### `PUT /api/leads/:id` 🔒
+Update all fields of a lead. Uses the same validation as `POST /api/leads`.
+
+---
+
+#### `PATCH /api/leads/:id/status` 🔒
+Quickly update only a lead's pipeline status.
+
+**Request Body:**
+```json
+{ "status": "Won" }
+```
+
+---
+
+#### `DELETE /api/leads/:id` 🔒
+Permanently delete a lead. Returns `204 No Content`.
+
+---
+
+#### `GET /api/leads/stats/summary` 🔒
+Get dashboard KPI statistics for the authenticated user.
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": {
+    "total": 45,
+    "won": 12,
+    "lost": 5,
+    "active": 28,
+    "totalValue": 285000,
+    "wonValue": 95000,
+    "byStatus": { "New": 10, "Contacted": 8, "...": "..." },
+    "bySource": { "LinkedIn": 15, "Website": 12, "...": "..." }
+  }
+}
+```
+
+---
+
+#### `GET /api/leads/stats/monthly` 🔒
+Get monthly lead creation and closure trends for the last 6 months.
+
+**Response `200`:**
+```json
+{
+  "success": true,
+  "data": [
+    { "month": "2026-02", "created": 8, "won": 2, "lost": 1 },
+    { "month": "2026-03", "created": 11, "won": 4, "lost": 0 }
+  ]
+}
+```
+
+---
+
+#### `GET /api/leads/search` 🔒
+Autocomplete search for leads by name, company, or email.
+
+**Query Parameters:**
+
+| Parameter | Type | Description |
+|---|---|---|
+| `q` | string | Search query |
+| `limit` | number | Max results (default: 5) |
+
+---
+
+#### `GET /api/health`
+Health check endpoint (no auth required).
+
+**Response `200`:**
+```json
+{ "status": "OK", "timestamp": "2026-07-23T10:00:00.000Z" }
+```
+
+---
+
+## 🗂 Data Models
+
+### User
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | Yes | Min 2, max 50 chars |
+| `email` | String | Yes | Unique, valid email |
+| `password` | String | Yes | Stored as bcrypt hash |
+| `createdAt` | Date | — | Auto-generated |
+| `updatedAt` | Date | — | Auto-generated |
+
+### Lead
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `name` | String | Yes | — | Contact full name, max 100 chars |
+| `company` | String | Yes | — | Organization name |
+| `email` | String | Yes | — | Valid email address |
+| `phone` | String | No | `""` | Contact phone number |
+| `status` | String | No | `New` | Enum: New, Contacted, Meeting Scheduled, Proposal Sent, Won, Lost |
+| `source` | String | No | `Website` | Enum: Website, Referral, LinkedIn, Cold Call, Email Campaign, Other |
+| `value` | Number | No | `0` | Deal monetary value, non-negative |
+| `notes` | String | No | `""` | Max 1000 characters |
+| `owner` | ObjectId | Yes | — | Ref to User — set automatically from JWT |
+| `followUpDate` | String | No | `null` | YYYY-MM-DD format |
+| `createdAt` | Date | — | — | Auto-generated timestamp |
+| `updatedAt` | Date | — | — | Auto-generated timestamp |
+| `age` (virtual) | Number | — | — | Days since lead was created |
+
+**Indexes:** `{ owner, status }` compound index + `{ email }` index for performance.
+
+---
+
+## 🛡 Middleware & Security
+
+| Middleware | Purpose |
+|---|---|
+| `helmet` | Sets secure HTTP response headers |
+| `cors` | Restricts cross-origin requests to allowed origins |
+| `morgan` | HTTP request logging (dev/combined modes) |
+| `express-rate-limit` | Prevents brute force — 100 req/15min general, 10 req/15min auth |
+| `protect` (`middleware/auth.js`) | Verifies JWT token on protected routes |
+| `validate` (`middleware/validate.js`) | Runs express-validator checks and returns 422 on failure |
+| `errorHandler` (`middleware/errorHandler.js`) | Catches unhandled errors and returns structured JSON response |
+
+**CORS Allowed Origins:**
+- `http://localhost:5173` (local frontend dev server)
+- `https://startup-crm.vercel.app`
+- `https://24691a05h4.github.io`
+- Any `*.vercel.app` subdomain
+
+---
+
+## ❌ Error Handling
+
+All errors return a consistent JSON structure:
+
+```json
+{
+  "success": false,
+  "message": "Human-readable error message",
+  "errors": [ "Optional array of validation errors" ]
+}
+```
+
+| HTTP Status | Meaning |
+|---|---|
+| `200` | Success |
+| `201` | Resource created |
+| `204` | Success, no content (DELETE) |
+| `400` | Bad request |
+| `401` | Unauthorized — invalid/missing JWT |
+| `403` | Forbidden — resource belongs to another user |
+| `404` | Resource not found |
+| `422` | Validation error |
+| `429` | Too many requests (rate limited) |
+| `500` | Internal server error |
+
+---
+
+## 🤝 Related
+
+- **Frontend** — Located at `../startup-crm-lite/` (React + Vite + Tailwind CSS)
+
+---
+
+*Built with Node.js + Express + MongoDB*
